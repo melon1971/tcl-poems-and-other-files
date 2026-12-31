@@ -1,0 +1,114 @@
+# AppArmor profile for KVIrc 5.2 (Qt 6 / KDE Frameworks 6, Wayland).
+# Copy it to /etc/apparmor.d/kvirc and load it with: sudo apparmor_parser -r /etc/apparmor.d/kvirc
+# It starts in complain mode (logs, blocks nothing); switch to enforce once the
+# logged refusals are handled: remove "complain" from flags= and reload.
+#
+# What KVIrc may do: talk to IRC servers, read the system's libraries, fonts, icons and themes, keep its own
+# settings, logs and caches, save DCC files in ~/Downloads/KVIrc, play sounds, show notifications, draw on Wayland.
+# What it may not: read or write the rest of your home (~/.ssh, ~/.gnupg, ~/Documents, browser profiles, other
+# programs' settings), start other programs except the link opener, or load code from your home.
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile kvirc /usr/bin/kvirc flags=(complain) {
+  include <abstractions/base>
+  include <abstractions/fonts>
+  include <abstractions/freedesktop.org>
+  include <abstractions/nameservice>
+  include <abstractions/openssl>
+  include <abstractions/ssl_certs>
+  include <abstractions/audio>
+  include <abstractions/wayland>
+  include <abstractions/dri-enumerate>
+  include <abstractions/mesa>
+  include <abstractions/dbus-session-strict>
+  include if exists <abstractions/kde>
+  include if exists <abstractions/qt5>
+  include if exists <abstractions/X>
+
+  # IRC (TLS on 6697), DNS, DCC
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+
+  # the program, its library, modules and data
+  /usr/bin/kvirc mr,
+  /usr/lib/@{multiarch}/libkvilib.so* mr,
+  /usr/lib/@{multiarch}/kvirc/ r,
+  /usr/lib/@{multiarch}/kvirc/** mr,
+  /usr/share/kvirc/ r,
+  /usr/share/kvirc/** r,
+  /etc/kvirc/ r,
+  /etc/kvirc/** r,
+
+  # Qt 6 / KDE Frameworks 6: plugins, translations, icons, themes, settings
+  /usr/lib/@{multiarch}/qt6/** mr,
+  /usr/share/qt6/** r,
+  /usr/share/icons/** r,
+  /usr/share/color-schemes/** r,
+  /usr/share/knotifications6/** r,
+  /usr/share/kf6/** r,
+  /usr/share/locale/** r,
+  /usr/share/sounds/** r,
+  /etc/xdg/** r,
+  owner @{HOME}/.config/kdeglobals r,
+  owner @{HOME}/.config/kdedefaults/ r,
+  owner @{HOME}/.config/kdedefaults/** r,
+  owner @{HOME}/.config/kcminputrc r,
+  # graphics (EGL vendors, GPU names), the KDE crash handler, spell checking
+  /etc/glvnd/egl_vendor.d/ r,
+  /etc/glvnd/egl_vendor.d/** r,
+  /usr/share/glvnd/egl_vendor.d/ r,
+  /usr/share/glvnd/egl_vendor.d/** r,
+  /usr/share/libdrm/** r,
+  @{PROC}/sys/kernel/core_pattern r,
+  /usr/share/enchant-2/** r,
+  /usr/share/hunspell/** r,
+  /usr/share/myspell/** r,
+  /usr/share/aspell/** r,
+  /usr/lib/@{multiarch}/enchant-2/** mr,
+  owner @{HOME}/.config/enchant/ rw,
+  owner @{HOME}/.config/enchant/** rwk,
+  owner @{HOME}/.config/QtProject.conf r,
+  owner @{HOME}/.config/Trolltech.conf r,
+  owner @{HOME}/.config/kvircrc rwk,
+  owner @{HOME}/.config/kvircrc.* rwk,
+  owner @{HOME}/.local/state/ r,
+  owner @{HOME}/.local/state/kvircstaterc* rwk,
+  owner @{HOME}/.cache/ r,
+  owner @{HOME}/.cache/** rwk,
+  @{PROC}/@{pid}/mountinfo r,
+  @{PROC}/sys/kernel/random/boot_id r,
+  /sys/devices/system/cpu/** r,
+
+  # its own settings, logs and scripts: the only part of your home it may change
+  owner @{HOME}/.config/KVIrc/ rw,
+  owner @{HOME}/.config/KVIrc/** rwk,
+  # its settings are saved as a temporary file linked into place, inside this folder only
+  owner link @{HOME}/.config/KVIrc/** -> @{HOME}/.config/KVIrc/**,
+
+  # DCC downloads: set KVIrc's incoming folder to ~/Downloads/KVIrc (Settings, File Transfer)
+  owner @{HOME}/Downloads/ r,
+  owner @{HOME}/Downloads/KVIrc/ rw,
+  owner @{HOME}/Downloads/KVIrc/** rw,
+
+  # No program may be started, links included (xdg-open would run the browser
+  # outside this profile, the one way out). Copy a link and paste it into the browser instead.
+  deny /usr/bin/xdg-open x,
+
+  # desktop notifications and the tray icon (session bus)
+  dbus send bus=session path=/org/freedesktop/Notifications interface=org.freedesktop.Notifications,
+  dbus receive bus=session path=/org/freedesktop/Notifications interface=org.freedesktop.Notifications,
+  dbus send bus=session path=/StatusNotifierWatcher,
+  dbus (send, receive) bus=session path=/StatusNotifierItem,
+  dbus (send, receive) bus=session path=/MenuBar,
+
+  # nothing from home may be run or loaded as code
+  deny @{HOME}/** m,
+  deny /tmp/** m,
+
+  include if exists <local/kvirc>
+}
