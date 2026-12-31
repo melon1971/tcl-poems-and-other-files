@@ -295,7 +295,7 @@ Load `linkcheck`, `textcheck` and `shitlist` in only one bot per channel, or eve
 
 ## Scanistry
 
-**Version 0.5-35, for Debian 13. --STILL IN TESTING PHASE--.** One program with one window. It protects the network, scans files, blocks bad websites and checks the system.
+**Version 0.5-36, for Debian 13. --STILL IN TESTING PHASE--.** One program with one window. It protects the network, scans files, blocks bad websites and checks the system.
 
 - Virus scans, real-time protection, ransomware protection and quarantine
 - Firewall blocks, threat lists and network detection with Suricata
@@ -312,6 +312,8 @@ Debian 12, Ubuntu 24.04 or newer and Linux Mint 22 have the packages it needs, b
 
 ### New since 0.5-3
 
+- **You choose how often every scan and update runs (0.5-36)** in [System > Schedule](#spread-out-scans-and-updates-optional): every 6 or 12 hours, every day or once a week, threat lists and signatures also more often.
+- **What you allow stays allowed (0.5-36).** A program marked "Not a threat", or of a kind set to "Ignore", could still be refused at every start. ClamAV no longer stops checking for up to a minute before it loads new signatures, and the false message "protection has stopped" is gone.
 - **Training rests when the processor gets hot (0.5-35).** From 85 °C it stands still until the processor is down to 75 °C, and `scanistry-av-train run` in a terminal stays on one processor core too.
 - **The antivirus self-test works again (0.5-34).** In 0.5-33 it reported `a test file written to /tmp was NOT caught within 15 s` on every computer. That was a false alarm: only the self-test's own file was left alone.
 - **Updates are left alone (0.5-33).** What an update of Debian, Ubuntu or Linux Mint is putting together, their own package files, and Scanistry itself are only reported when a signature matches them, never moved or locked. A folder that only has such a name is treated like any other. This was tried on imitations of these updates, not yet on a real Ubuntu or Linux Mint.
