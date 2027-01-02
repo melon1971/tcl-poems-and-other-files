@@ -2,7 +2,7 @@
 
 Three projects, eight troubleshooting guides and a collection of poems in one place:
 
-- **[Eggdrop scripts](#eggdrop-scripts):** channel protection, lookups, help systems, an AI chat bot and 21 channel games for Eggdrop IRC bots. For Debian, with notes for FreeBSD.
+- **[Eggdrop scripts](#eggdrop-scripts):** channel protection, lookups, help systems, an AI chat bot and 21 channel games for Eggdrop IRC bots. For Debian, with notes for FreeBSD. Includes a sample .conf file.
 - **[Scanistry](#scanistry):** network, antivirus and system protection for Debian 13. STILL IN TESTING PHASE.
 - **[LiveWorld RPG](#liveworld-rpg):** an offline, single-player fantasy RPG for Debian.
 - **[Troubleshooting guides](#troubleshooting-guides):** short guides for Debian, openSUSE, BSD, home networks, Eggdrop and more.
