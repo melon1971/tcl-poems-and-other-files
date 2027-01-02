@@ -40,7 +40,7 @@ Three projects, eight troubleshooting guides and a collection of poems in one pl
 
 ## Eggdrop scripts
 
-[Eggdrop](https://www.eggheads.org) is an IRC bot. These scripts add features to it and don't run by themselves.
+[Eggdrop](https://www.eggheads.org) is an IRC bot. It includes and example .conf file that works with the data folder and a few other scripts. These scripts add features to it and don't run by themselves.
 
 ### What you need
 
